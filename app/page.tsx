@@ -1,65 +1,67 @@
-import Image from "next/image";
 
-export default function Home() {
+import { client } from "@/lib/sanity.client";
+import { MOCK_PROPERTIES } from "@/lib/mockData";
+import { PropertyCard } from "@/components/property/PropertyCard";
+import { Header } from "@/components/layout/Header";
+
+// Force dynamic if fetching from Sanity, or revalidate frequently
+export const revalidate = 60;
+
+async function getProperties() {
+  const query = `*[_type == "property"]{
+    _id,
+    title,
+    location,
+    priceRange,
+    mainImage,
+    slug
+  }`;
+
+  const data = await client.fetch(query).catch(() => []);
+  return data.length > 0 ? data : MOCK_PROPERTIES;
+}
+
+export default async function Home() {
+  const properties = await getProperties();
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
+    <main className="min-h-screen bg-background text-foreground">
+      <Header />
+
+      {/* Hero Section */}
+      <section className="relative h-screen flex items-center justify-center overflow-hidden">
+        <div className="absolute inset-0 bg-black/20 z-10" />
+        <div className="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1519046904884-53103b34b271?q=80&w=2500&auto=format&fit=crop')] bg-cover bg-center parallax" />
+
+        <div className="relative z-20 text-center text-white p-6 animate-fade-in-up">
+          <span className="text-sm font-sans uppercase tracking-[0.3em] mb-4 block opacity-80">The Private Archive</span>
+          <h1 className="text-5xl md:text-8xl font-serif mb-8 leading-tight">
+            Silence is the<br />New Luxury.
           </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+          <p className="max-w-md mx-auto text-lg font-sans opacity-90 mb-12 font-light">
+            A curated collection of the world’s most secluded honeymoon estates. No packages. No agents. Just you and the horizon.
           </p>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+      </section>
+
+      {/* Collection Grid */}
+      <section id="collection" className="py-24 px-6 md:px-12 bg-white">
+        <div className="max-w-7xl mx-auto">
+          <div className="flex justify-between items-end mb-16">
+            <div>
+              <span className="text-primary text-xs font-sans uppercase tracking-[0.2em] mb-2 block">The Collection</span>
+              <h2 className="text-4xl md:text-5xl font-serif">Curated Sanctuaries</h2>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-16">
+            {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
+            {properties.map((property: any) => (
+              <PropertyCard key={property._id} property={property} />
+            ))}
+          </div>
         </div>
-      </main>
-    </div>
+      </section>
+    </main>
   );
 }
